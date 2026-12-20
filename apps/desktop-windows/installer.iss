@@ -23,6 +23,7 @@ SetupIconFile=DualLeaf.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/ultra64
 SolidCompression=yes
+AppMutex=Local\DualLeafDesktopSingleInstance
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible

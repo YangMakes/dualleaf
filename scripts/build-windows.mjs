@@ -4,14 +4,15 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { execFileSync, spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { build } from "esbuild";
-import { builtinModules } from "node:module";
+import { bundleServer } from "./desktop-bundle.mjs";
 import { examples } from "./desktop-sample.mjs";
 
 if (process.platform !== "win32")
-  throw Error("Windows 打包需要在 Windows 环境下执行（支持 GitHub Actions windows-latest）");
+  throw Error(
+    "Windows 打包需要在 Windows 环境下执行（支持 GitHub Actions windows-latest）",
+  );
 
-const WEBVIEW2_VER = "1.0.2903.40";
+const WEBVIEW2_VER = "1.0.3856.49";
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dualleaf-win-"));
 const outDir = path.resolve("dist/win");
 const appDir = path.join(outDir, "DualLeaf");
@@ -20,19 +21,24 @@ const srcDir = path.resolve("apps/desktop-windows");
 
 async function downloadWebView2(targetDir) {
   const nupkg = path.join(targetDir, "webview2.zip");
-  const url = `https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/${WEBVIEW2_VER}`;
+  const url = `https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/${WEBVIEW2_VER}/microsoft.web.webview2.${WEBVIEW2_VER}.nupkg`;
   console.log("Fetching WebView2 SDK", WEBVIEW2_VER, "...");
   const resp = await fetch(url);
-  if (!resp.ok) throw Error(`Failed to download WebView2 NuGet: HTTP ${resp.status}`);
+  if (!resp.ok)
+    throw Error(`Failed to download WebView2 NuGet: HTTP ${resp.status}`);
   fs.writeFileSync(nupkg, Buffer.from(await resp.arrayBuffer()));
-  execFileSync(
-    "powershell.exe",
-    [
-      "-NoProfile",
-      "-Command",
-      `Expand-Archive -Path '${nupkg}' -DestinationPath '${targetDir}' -Force`,
-    ],
-    { stdio: "inherit" },
+  const hash = crypto
+    .createHash("sha256")
+    .update(fs.readFileSync(nupkg))
+    .digest("hex");
+  if (
+    hash !== "bc0f76eb911b569838dc4aa8f8d325269b966bedb592863d26211aef3a099f1a"
+  )
+    throw Error("Unexpected WebView2 SDK");
+  execFileSync("tar.exe", ["-xf", nupkg, "-C", targetDir]);
+  fs.copyFileSync(
+    path.join(targetDir, "LICENSE.txt"),
+    path.join(appDir, "WebView2-LICENSE.txt"),
   );
   const inc = path.join(targetDir, "build/native/include");
   const lib = path.join(targetDir, "build/native/x64/WebView2LoaderStatic.lib");
@@ -42,11 +48,14 @@ async function downloadWebView2(targetDir) {
 }
 
 async function smokeTestBackend(serverScript) {
-  const data = fs.realpathSync.native(fs.mkdtempSync(path.join(tmp, "smoke-data-")));
+  const data = fs.realpathSync.native(
+    fs.mkdtempSync(path.join(tmp, "smoke-data-")),
+  );
   const cache = path.join(data, "cache");
   fs.mkdirSync(cache, { recursive: true });
   const key = crypto.randomBytes(32);
-  const proof = (msg) => crypto.createHmac("sha256", key).update(msg).digest("hex");
+  const proof = (msg) =>
+    crypto.createHmac("sha256", key).update(msg).digest("hex");
 
   const child = spawn(process.execPath, [serverScript, "--desktop"], {
     cwd: data,
@@ -74,22 +83,30 @@ async function smokeTestBackend(serverScript) {
 
   try {
     const started = await call({ op: "start", key: key.toString("hex") });
-    if (!started?.value?.port || started.value.proof !== proof("ready:" + started.value.port))
+    if (
+      !started?.value?.port ||
+      started.value.proof !== proof("ready:" + started.value.port)
+    )
       throw Error("Desktop handshake proof failed");
     const origin = `http://127.0.0.1:${started.value.port}`;
 
     // Verify unauthorized root returns 403
     const bad = await fetch(origin + "/");
-    if (bad.status !== 403) throw Error(`Expected 403 without nav header, got ${bad.status}`);
+    if (bad.status !== 403)
+      throw Error(`Expected 403 without nav header, got ${bad.status}`);
 
     // Verify X-Paper-Navigation -> X-Paper-Proof + data-paper-desktop
     const navId = crypto.randomUUID();
-    const okPage = await fetch(origin + "/", { headers: { "X-Paper-Navigation": navId } });
-    if (okPage.status !== 200) throw Error(`Expected 200 for main page, got ${okPage.status}`);
+    const okPage = await fetch(origin + "/", {
+      headers: { "X-Paper-Navigation": navId },
+    });
+    if (okPage.status !== 200)
+      throw Error(`Expected 200 for main page, got ${okPage.status}`);
     if (okPage.headers.get("x-paper-proof") !== proof("page:" + navId))
       throw Error("X-Paper-Proof mismatch");
     const html = await okPage.text();
-    if (!html.includes("data-paper-desktop")) throw Error("Missing data-paper-desktop marker");
+    if (!html.includes("data-paper-desktop"))
+      throw Error("Missing data-paper-desktop marker");
 
     // Verify session mint + authenticated models API
     const minted = await call({ op: "mint" });
@@ -105,12 +122,22 @@ async function smokeTestBackend(serverScript) {
     if (sess.status !== 200) throw Error(`Session failed: ${sess.status}`);
     const { token } = await sess.json();
     const models = await fetch(origin + "/api/models", {
-      headers: { Origin: origin, "X-Paper-Client": "studio", Authorization: "Bearer " + token },
+      headers: {
+        Origin: origin,
+        "X-Paper-Client": "studio",
+        Authorization: "Bearer " + token,
+      },
     });
-    if (models.status !== 200) throw Error(`Models API failed: ${models.status}`);
+    if (models.status !== 200)
+      throw Error(`Models API failed: ${models.status}`);
 
-    await call({ op: "shutdown" }).catch(() => {});
-    console.log("Windows desktop backend smoke test PASSED (port", started.value.port + ")");
+    const exited = new Promise((resolve) => child.once("exit", resolve));
+    child.stdin.end('{"op":"shutdown"}\n');
+    if ((await exited) !== 0) throw Error("Desktop shutdown failed");
+    console.log(
+      "Windows desktop backend smoke test PASSED (port",
+      started.value.port + ")",
+    );
   } finally {
     rl.close();
     if (child.exitCode === null) child.kill();
@@ -124,56 +151,22 @@ try {
   examples(path.join(resDir, "examples"));
 
   // Bundle production server identical to macOS build
-  const result = await build({
-    entryPoints: ["apps/server/src/desktop-main.ts"],
-    outfile: path.join(resDir, "server/main.mjs"),
-    platform: "node",
-    target: "node22",
-    format: "esm",
-    minify: true,
-    bundle: true,
-    metafile: true,
-    alias: { "@paper/shared": path.resolve("packages/shared/src/index.ts") },
-    define: {
-      "process.env.WS_NO_BUFFER_UTIL": "true",
-      "process.env.WS_NO_UTF_8_VALIDATE": "true",
-    },
-    banner: {
-      js: 'import {createRequire as __requireFrom} from "node:module";const require=__requireFrom(import.meta.url);',
-    },
-    plugins: [
-      {
-        name: "production",
-        setup(ctx) {
-          ctx.onResolve({ filter: /^vite$/ }, () => ({
-            path: "disabled",
-            namespace: "disabled",
-          }));
-          ctx.onLoad({ filter: /.*/, namespace: "disabled" }, () => ({
-            contents: 'export function build(){throw Error("production")}',
-          }));
-        },
-      },
-    ],
-  });
-  for (const name in result.metafile.inputs)
-    if (/node_modules\/(vite|vitest|typescript|playwright[^/]*|esbuild)\//.test(name))
-      throw Error("Unexpected dev dependency in bundle: " + name);
-  for (const output of Object.values(result.metafile.outputs))
-    for (const i of output.imports)
-      if (!builtinModules.includes(i.path.replace(/^node:/, "")) && !i.path.startsWith("node:"))
-        throw Error("Unbundled import: " + i.path);
-
+  await bundleServer(resDir);
+  fs.copyFileSync("LICENSE", path.join(appDir, "LICENSE.txt"));
   // Compile Windows native WebView2 host (DualLeaf.exe)
   const wv2Dir = path.join(tmp, "wv2");
   fs.mkdirSync(wv2Dir, { recursive: true });
   const { inc, lib } = await downloadWebView2(wv2Dir);
 
   const resObj = path.join(tmp, "DualLeaf.res");
-  execFileSync("rc.exe", ["/nologo", "/fo", resObj, path.join(srcDir, "DualLeaf.rc")], {
-    cwd: srcDir,
-    stdio: "inherit",
-  });
+  execFileSync(
+    "rc.exe",
+    ["/nologo", "/fo", resObj, path.join(srcDir, "DualLeaf.rc")],
+    {
+      cwd: srcDir,
+      stdio: "inherit",
+    },
+  );
 
   const exePath = path.join(appDir, "DualLeaf.exe");
   execFileSync(
@@ -194,6 +187,12 @@ try {
       lib,
       "/link",
       "/SUBSYSTEM:WINDOWS",
+      "/MANIFEST:NO",
+      "version.lib",
+      "shlwapi.lib",
+      "oleaut32.lib",
+      "uuid.lib",
+      "gdi32.lib",
       `/OUT:${exePath}`,
     ],
     { cwd: srcDir, stdio: "inherit" },
@@ -201,7 +200,8 @@ try {
 
   // Verify PE64 header & unpacked size budget
   const pe = fs.readFileSync(exePath);
-  if (pe[0] !== 0x4d || pe[1] !== 0x5a) throw Error("DualLeaf.exe is not a valid PE binary");
+  if (pe[0] !== 0x4d || pe[1] !== 0x5a)
+    throw Error("DualLeaf.exe is not a valid PE binary");
   const files = fs.readdirSync(appDir, { recursive: true, encoding: "utf8" });
   let totalBytes = 0;
   for (const k of files) {
@@ -211,7 +211,13 @@ try {
       throw Error("Forbidden file in Windows bundle: " + k);
     if (st.isFile()) totalBytes += st.size;
   }
-  console.log("DualLeaf.exe:", pe.length, "bytes; total unpacked:", totalBytes, "bytes");
+  console.log(
+    "DualLeaf.exe:",
+    pe.length,
+    "bytes; total unpacked:",
+    totalBytes,
+    "bytes",
+  );
   if (totalBytes > 15_000_000) throw Error("Windows app exceeds 15 MB budget");
 
   // Run real Windows backend IPC smoke test
@@ -229,6 +235,43 @@ try {
     { stdio: "inherit" },
   );
 
+  // The portable archive uses an existing runtime. Setup includes the stock Node runtime.
+  const runtime = "node-v24.24.0-win-x64";
+  const zip = path.join(tmp, "node.zip");
+  execFileSync("curl.exe", [
+    "--fail",
+    "--location",
+    "--retry",
+    "3",
+    "--output",
+    zip,
+    "https://nodejs.org/dist/v24.24.0/" + runtime + ".zip",
+  ]);
+  const sha = crypto
+    .createHash("sha256")
+    .update(fs.readFileSync(zip))
+    .digest("hex");
+  if (
+    sha !== "97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc"
+  )
+    throw Error("Unexpected Node distribution");
+  execFileSync("tar.exe", [
+    "-xf",
+    zip,
+    "-C",
+    tmp,
+    runtime + "/node.exe",
+    runtime + "/LICENSE",
+  ]);
+  fs.copyFileSync(
+    path.join(tmp, runtime, "node.exe"),
+    path.join(appDir, "node.exe"),
+  );
+  fs.copyFileSync(
+    path.join(tmp, runtime, "LICENSE"),
+    path.join(appDir, "Node-LICENSE.txt"),
+  );
+
   // Build Inno Setup single-file installer (.exe)
   const isccCandidates = [
     process.env.ISCC_PATH,
@@ -236,10 +279,13 @@ try {
     "C:\\Program Files\\Inno Setup 6\\ISCC.exe",
   ].filter(Boolean);
   const iscc = isccCandidates.find((p) => fs.existsSync(p)) || "iscc";
-  execFileSync(iscc, [path.join(srcDir, "installer.iss")], { stdio: "inherit" });
+  execFileSync(iscc, [path.join(srcDir, "installer.iss")], {
+    stdio: "inherit",
+  });
 
   const setupPath = path.join(outDir, "DualLeaf-x64-setup.exe");
-  if (!fs.existsSync(setupPath)) throw Error("Inno Setup did not produce DualLeaf-x64-setup.exe");
+  if (!fs.existsSync(setupPath))
+    throw Error("Inno Setup did not produce DualLeaf-x64-setup.exe");
   console.log(
     "Built Windows artifacts:",
     "DualLeaf-x64-setup.exe =",

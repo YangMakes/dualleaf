@@ -2,9 +2,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { build } from "esbuild";
+import { bundleServer } from "./desktop-bundle.mjs";
 import { examples } from "./desktop-sample.mjs";
-import { builtinModules } from "node:module";
 if (process.platform !== "darwin" || process.arch !== "arm64")
   throw Error("需要 Apple Silicon macOS");
 const run = (file, ...args) =>
@@ -21,52 +20,7 @@ try {
   fs.cpSync("apps/web/dist", res + "/web", { recursive: true });
   fs.copyFileSync(src + "Info.plist", contents + "/Info.plist");
   examples(res + "/examples");
-  const result = await build({
-    entryPoints: ["apps/server/src/desktop-main.ts"],
-    outfile: res + "/server/main.mjs",
-    platform: "node",
-    target: "node24",
-    format: "esm",
-    minify: true,
-    bundle: true,
-    metafile: true,
-    alias: { "@paper/shared": path.resolve("packages/shared/src/index.ts") },
-    define: {
-      "process.env.WS_NO_BUFFER_UTIL": "true",
-      "process.env.WS_NO_UTF_8_VALIDATE": "true",
-    },
-    banner: {
-      js: 'import {createRequire as __requireFrom} from "node:module";const require=__requireFrom(import.meta.url);',
-    },
-    plugins: [
-      {
-        name: "production",
-        setup(ctx) {
-          ctx.onResolve({ filter: /^vite$/ }, () => ({
-            path: "disabled",
-            namespace: "disabled",
-          }));
-          ctx.onLoad({ filter: /.*/, namespace: "disabled" }, () => ({
-            contents: 'export function build(){throw Error("production")}',
-          }));
-        },
-      },
-    ],
-  });
-  for (const name in result.metafile.inputs)
-    if (
-      /node_modules\/(vite|vitest|typescript|playwright[^/]*|esbuild)\//.test(
-        name,
-      )
-    )
-      throw Error(name);
-  for (const output of Object.values(result.metafile.outputs))
-    for (const i of output.imports)
-      if (
-        !builtinModules.includes(i.path.replace(/^node:/, "")) &&
-        !i.path.startsWith("node:")
-      )
-        throw Error("未打包 " + i.path);
+  await bundleServer(res);
   fs.mkdirSync(tmp + "/icon.iconset");
   run("swift", "scripts/icon.swift", tmp + "/icon.iconset");
   run(
