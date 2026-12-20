@@ -23,19 +23,38 @@ if (!(Test-Path $node)) { throw 'Bundled runtime missing' }
 $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'DualLeaf.lnk'
 $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($menu)
 if ($lnk.TargetPath -ne $exe) { throw "Unexpected Start menu shortcut: $($lnk.TargetPath)" }
-$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=19387'
+$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--force-renderer-accessibility'
 $app = Start-Process $lnk.TargetPath -WorkingDirectory $env:TEMP -PassThru
 try {
   Start-Sleep 4
   Get-Process -Name msedgewebview2,node,DualLeaf -ErrorAction SilentlyContinue | Select-Object Name,Path,Id | Format-Table
   Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
   $app.Refresh()
-  if ($app.MainWindowHandle -ne 0) {
-    $w = [System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
-    $w.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name }
+  $w = [System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
+  function Wait-Element([string]$label, [switch]$click) {
+    for ($i=0; $i -lt 40; $i++) {
+      $tree = $w.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)
+      foreach ($element in $tree) {
+        if ($element.Current.Name -notlike "*$label*") { continue }
+        if ($click) {
+          if ($element.Current.ControlType -ne [System.Windows.Automation.ControlType]::Button) { continue }
+          $element.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        }
+        Write-Host "WebView2 OK: $label"
+        return
+      }
+      Start-Sleep -Milliseconds 400
+    }
+    $tree | Select-Object -First 60 | ForEach-Object { Write-Host $_.Current.ControlType.ProgrammaticName $_.Current.Name }
+    throw "Could not find $label"
   }
-  node scripts/check-webview.mjs
-  if ($LASTEXITCODE) { throw 'WebView2 test failed' }
+  Wait-Element '打开示例双语论文' -click
+  Wait-Element 'collective memory'
+  Wait-Element '集体记忆的形状'
+  Wait-Element '返回' -click
+  Wait-Element '打开 Word 双语示例' -click
+  Wait-Element 'DOCX'
+  Wait-Element 'Noisy Neighborhoods'
   $backend = @(Get-Process -Name node | Where-Object Path -eq $node)
   if ($backend.Count -ne 1) { throw 'Expected one bundled server' }
   $app.Refresh()
