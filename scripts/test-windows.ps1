@@ -34,7 +34,17 @@ try {
   function Wait-Element([string]$label, [switch]$click) {
     for ($i=0; $i -lt 40; $i++) {
       $tree = $w.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)
+      # The web canvas splits words across several inline accessible nodes.
+      $joined = ''
       foreach ($element in $tree) {
+        if (!$click) {
+          $joined += $element.Current.Name
+          if (($joined -replace '\s','').Contains(($label -replace '\s',''))) {
+            Write-Host "WebView2 text OK: $label"
+            return
+          }
+          continue
+        }
         if ($element.Current.Name -notlike "*$label*") { continue }
         if ($click) {
           if ($element.Current.ControlType -ne [System.Windows.Automation.ControlType]::Button) { continue }
@@ -45,7 +55,7 @@ try {
       }
       Start-Sleep -Milliseconds 400
     }
-    $tree | Select-Object -First 60 | ForEach-Object { Write-Host $_.Current.ControlType.ProgrammaticName $_.Current.Name }
+    $tree | Select-Object -First 180 | ForEach-Object { Write-Host $_.Current.ControlType.ProgrammaticName $_.Current.Name }
     throw "Could not find $label"
   }
   Wait-Element '打开示例双语论文' -click
