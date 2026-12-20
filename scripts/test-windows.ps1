@@ -1,6 +1,16 @@
 # The smoke test creates a fresh sample profile on an ephemeral Windows runner.
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne "true") { throw "Run on a clean GitHub-hosted Windows runner only" }
+$wvRoot = "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application"
+if (!(Test-Path "$wvRoot\*\msedgewebview2.exe")) {
+  $setupRuntime = "$env:RUNNER_TEMP\MicrosoftEdgeWebview2Setup.exe"
+  Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $setupRuntime
+  $signature = Get-AuthenticodeSignature $setupRuntime
+  if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'CN=Microsoft Corporation') { throw 'Invalid runtime signature' }
+  $runtime = Start-Process $setupRuntime -ArgumentList '/silent /install' -Wait -PassThru
+  Write-Host "WebView2 bootstrapper exit code $($runtime.ExitCode)"
+}
+Get-Item "$wvRoot\*\msedgewebview2.exe" | Select-Object FullName
 $installer = (Resolve-Path 'dist/win/DualLeaf-x64-setup.exe').Path
 $destination = Join-Path $env:LOCALAPPDATA 'Programs\DualLeaf'
 $data = Join-Path $env:LOCALAPPDATA 'DualLeaf'
@@ -16,6 +26,14 @@ if ($lnk.TargetPath -ne $exe) { throw "Unexpected Start menu shortcut: $($lnk.Ta
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=19387'
 $app = Start-Process $lnk.TargetPath -WorkingDirectory $env:TEMP -PassThru
 try {
+  Start-Sleep 4
+  Get-Process -Name msedgewebview2,node,DualLeaf -ErrorAction SilentlyContinue | Select-Object Name,Path,Id | Format-Table
+  Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+  $app.Refresh()
+  if ($app.MainWindowHandle -ne 0) {
+    $w = [System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
+    $w.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name }
+  }
   node scripts/check-webview.mjs
   if ($LASTEXITCODE) { throw 'WebView2 test failed' }
   $backend = @(Get-Process -Name node | Where-Object Path -eq $node)

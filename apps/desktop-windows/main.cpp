@@ -770,7 +770,7 @@ static void NavigateToStudio() {
 }
 
 static void InitWebView(HWND hwnd, const std::wstring& userDataDir) {
-  CreateCoreWebView2EnvironmentWithOptions(
+  const HRESULT result = CreateCoreWebView2EnvironmentWithOptions(
       nullptr, userDataDir.c_str(), nullptr,
       Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
           [hwnd](HRESULT res, ICoreWebView2Environment* env) -> HRESULT {
@@ -930,6 +930,12 @@ static void InitWebView(HWND hwnd, const std::wstring& userDataDir) {
                     .Get());
           })
           .Get());
+  if (FAILED(result)) {
+    if (MessageBoxW(hwnd, L"无法启动 WebView2，请安装或修复 Microsoft Edge WebView2 Runtime。\n打开微软下载页？",
+                    L"DualLeaf", MB_YESNO | MB_ICONWARNING) == IDYES)
+      ShellExecuteW(hwnd,L"open",L"https://developer.microsoft.com/en-us/microsoft-edge/webview2/",nullptr,nullptr,SW_SHOWNORMAL);
+    PostQuitMessage(1);
+  }
 }
 
 static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
