@@ -16,7 +16,7 @@
     <a href="#核心特性">核心特性</a> ·
     <a href="#接入-ai-agent-与模型">AI Agent 接入</a> ·
     <a href="#原稿安全与保真原则">原稿安全</a> ·
-    <a href="https://github.com/YangMakes/dualleaf/releases">下载 macOS 安装包</a>
+    <a href="https://github.com/YangMakes/dualleaf/releases">下载 Windows / macOS 桌面版</a>
   </p>
 </div>
 
@@ -99,7 +99,14 @@ DualLeaf 借鉴了现代桌面 Agent 工作台的交互方式，**隐藏繁琐�
 2. 环境要求：macOS 14+（Apple Silicon）及本机 ARM64 Node.js 24 或 26。
    > 注：当前 Release 为本机 ad-hoc 签名开发版，未经 Apple 公证。首次打开若遇系统提示，可在「系统设置 → 隐私与安全性」中选择仍要打开，或从源码本地构建。
 
-### 方式二：从源码运行（Web / macOS 桌面版）
+### 方式二：下载 Windows 桌面端（x64）
+
+- 推荐下载 [DualLeaf-x64-setup.exe](https://github.com/YangMakes/dualleaf/releases/download/v0.1.0/DualLeaf-x64-setup.exe)。双击安装到当前用户目录，从开始菜单打开 DualLeaf。安装版自带 Node.js 24，无需配置 PATH。
+- 已有 Node.js 24 或 26 的用户可下载 [便携 ZIP](https://github.com/YangMakes/dualleaf/releases/download/v0.1.0/DualLeaf-x64-portable.zip)，完整解压后运行其中的 `DualLeaf.exe`。请保留同级 `resources` 文件夹。
+- 两个版本都需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。程序未做 Authenticode 签名，Windows 可能提示未知发布者。请核对 GitHub Release 的 SHA-256。
+- 示例副本保存在 `%LOCALAPPDATA%\DualLeaf\examples`。本机 Agent 需要另行安装、登录。Windows 版尚未开放内置 LaTeX 沙箱编译，可用本机 TeX 工具独立编译。
+
+### 方式三：从源码运行（Web / macOS / Windows）
 
 需要 **Node.js 22.14+**（macOS 桌面打包推荐 Node.js 24/26）与 **pnpm 10+**。
 
@@ -125,6 +132,8 @@ pnpm start
 pnpm build:mac
 open "dist/mac/DualLeaf.app"
 ```
+
+Windows 打包需在 Visual Studio 2022 的 x64 Native Tools 命令提示符中运行 `pnpm build:win`，并安装 Windows SDK、Inno Setup 6 和 Node.js 24。产物位于 `dist/win/`。构建时下载固定版本的 WebView2 SDK 与 Node.js，校验 SHA-256 后打包。
 
 如需在浏览器版中默认授权指定论文目录：
 
@@ -157,12 +166,13 @@ dualleaf/
 ├── apps/
 │   ├── web/            # React + Vite + KaTeX + PDF.js 前端编辑工作台
 │   ├── server/         # Node.js 本地服务（LaTeX/DOCX 引擎、对齐、事务、多 Agent 调度）
+│   ├── desktop-windows/ # Windows x64 原生宿主与安装脚本
 │   └── desktop-macos/  # 原生 Swift (AppKit + WKWebView) 轻量 macOS 宿主
 ├── packages/
 │   └── shared/         # 前后端共享类型、协议定义与 Zod 校验
 ├── examples/           # 内置公开示例（双语 LaTeX、双语 Word、合成实验仓库）
 ├── docs/               # 架构设计规范与品牌资产
-├── scripts/            # macOS 原生打包与 CoreGraphics 图标渲染脚本
+├── scripts/            # 桌面端打包、安装验证与图标渲染脚本
 └── tests/              # 单元测试、安全探针与 Playwright E2E 回归
 ```
 
