@@ -1,0 +1,17 @@
+{
+  "name": "@paper/web",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/newsreader": "^5",
+    "@paper/shared": "workspace:*",
+    "@types/katex": "^0.16",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "diff": "^8",
+    "katex": "^0.16",
+    "lucide-react": "^0.545",
+    "pdfjs-dist": "5.4.624",
+    "react": "^19",
+    "react-dom": "^19"
+  }
+}

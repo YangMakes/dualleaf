@@ -1,0 +1,2 @@
+{"subject": "short", "dataset": "AffineToy", "split": "test", "metric": "MAE", "value": 0.25, "unit": "units", "aggregation": "mean"}
+{"subject": "long", "dataset": "AffineToy", "split": "test", "metric": "MAE", "value": 0.0625, "unit": "units", "aggregation": "mean"}

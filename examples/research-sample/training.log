@@ -1,0 +1,2 @@
+short {'rate': 0.5, 'steps': 2} completed 0.25
+long {'rate': 0.5, 'steps': 4} completed 0.0625

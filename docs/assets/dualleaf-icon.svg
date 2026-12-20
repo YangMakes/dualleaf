@@ -1,0 +1,43 @@
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#283B5C"/>
+      <stop offset="100%" stop-color="#172338"/>
+    </linearGradient>
+    <linearGradient id="cardBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ECE7DC"/>
+      <stop offset="100%" stop-color="#DBD4C6"/>
+    </linearGradient>
+    <linearGradient id="cardFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFDF9"/>
+      <stop offset="100%" stop-color="#F5F1E8"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E8A44E"/>
+      <stop offset="100%" stop-color="#C47420"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="24" stdDeviation="24" flood-color="#0B1220" flood-opacity="0.42"/>
+    </filter>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="205" fill="url(#bg)"/>
+  <rect x="68" y="68" width="888" height="888" rx="201" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="5"/>
+  <g filter="url(#shadow)">
+    <rect x="198" y="210" width="388" height="510" rx="44" fill="url(#cardBack)"/>
+    <text x="262" y="346" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="116" fill="#20304B">En</text>
+    <rect x="260" y="396" width="234" height="18" rx="9" fill="#20304B" fill-opacity="0.22"/>
+    <rect x="260" y="440" width="184" height="18" rx="9" fill="#20304B" fill-opacity="0.16"/>
+    <rect x="260" y="484" width="212" height="18" rx="9" fill="#20304B" fill-opacity="0.16"/>
+    <rect x="260" y="544" width="154" height="22" rx="11" fill="#3C8D63" fill-opacity="0.32"/>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="438" y="304" width="388" height="510" rx="44" fill="url(#cardFront)"/>
+    <text x="506" y="446" font-family="'Songti SC', 'Noto Serif SC', 'STSong', serif" font-weight="700" font-size="114" fill="#1D2026">中</text>
+    <rect x="504" y="496" width="246" height="18" rx="9" fill="#1D2026" fill-opacity="0.20"/>
+    <rect x="504" y="540" width="198" height="18" rx="9" fill="#1D2026" fill-opacity="0.14"/>
+    <rect x="504" y="592" width="236" height="32" rx="16" fill="url(#amber)"/>
+    <rect x="504" y="652" width="174" height="18" rx="9" fill="#1D2026" fill-opacity="0.14"/>
+  </g>
+  <circle cx="446" cy="596" r="54" fill="url(#amber)" stroke="#FFFDF9" stroke-width="10"/>
+  <path d="M424 596 L468 596 M440 578 L422 596 L440 614" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

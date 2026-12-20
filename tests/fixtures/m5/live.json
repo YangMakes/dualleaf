@@ -1,0 +1,487 @@
+{
+  "source": "examples/research-sample",
+  "runs": [
+    {
+      "task": "blueprint",
+      "model": "gpt-6.3-astra",
+      "destination": "OpenAI · 远程推理",
+      "role": "analyst",
+      "contentHash": "6d41f486162683df8b26725615456e5f818bd12bb5545abdba339ce6d9b068b5",
+      "threadPersisted": true,
+      "created": "2026-12-20T02:23:08.043Z"
+    },
+    {
+      "task": "chapter",
+      "model": "gpt-6.3-astra",
+      "destination": "OpenAI · 远程推理",
+      "role": "writer",
+      "contentHash": "4151eca69239b6a0684d47415cea3f3d90085b43b527b7aa3cf2c76566d3d0a5",
+      "threadPersisted": true,
+      "created": "2026-12-20T02:30:30.105Z"
+    },
+    {
+      "task": "chapter",
+      "model": "gpt-6.3-astra",
+      "destination": "OpenAI · 远程推理",
+      "role": "writer",
+      "contentHash": "662677ed774b7546ff44556286d729a24803acd26e16e83d9a5c00d56be66afb",
+      "threadPersisted": true,
+      "created": "2026-12-20T02:30:44.690Z"
+    },
+    {
+      "task": "chapter",
+      "model": "gpt-6.3-astra",
+      "destination": "OpenAI · 远程推理",
+      "role": "writer",
+      "contentHash": "76e5d2223832bc36bca54ad031fbb5178c574bd1c27183e090b6b2c8e00436cb",
+      "threadPersisted": true,
+      "created": "2026-12-20T02:30:59.020Z"
+    },
+    {
+      "task": "chapter",
+      "model": "gpt-6.3-astra",
+      "destination": "OpenAI · 远程推理",
+      "role": "writer",
+      "contentHash": "7fd62e341fe9b8ac4a1187ea2bf5b2df04c829c3891389ca8ecc32bfb7193635",
+      "threadPersisted": true,
+      "created": "2026-12-20T02:31:11.502Z"
+    },
+    {
+      "task": "chapter",
+      "model": "gpt-6.3-astra",
+      "destination": "OpenAI · 远程推理",
+      "role": "writer",
+      "contentHash": "7d74e3e7c881197c567a8441e6c832421c6a7b030ca0884e71dbd86570566299",
+      "threadPersisted": true,
+      "created": "2026-12-20T02:31:23.559Z"
+    },
+    {
+      "task": "chapter",
+      "model": "gpt-6.3-astra",
+      "destination": "OpenAI · 远程推理",
+      "role": "writer",
+      "contentHash": "a14c1544bf4cbbf2dac23a29fd8e5e4dbe732438dc39d4629bd55b9895869b35",
+      "threadPersisted": true,
+      "created": "2026-12-20T02:31:36.556Z"
+    },
+    {
+      "task": "chapter",
+      "model": "gpt-6.3-astra",
+      "destination": "OpenAI · 远程推理",
+      "role": "writer",
+      "contentHash": "2626a998cc49e96f1f9c1dc74cd3abe48e97086d3c6c739b58db050659b38377",
+      "threadPersisted": true,
+      "created": "2026-12-20T02:31:47.394Z"
+    },
+    {
+      "task": "chapter",
+      "model": "gpt-6.3-astra",
+      "destination": "OpenAI · 远程推理",
+      "role": "writer",
+      "contentHash": "8e97a635cbcc4ff6d52cb7176d4a496041e7c12253293b830e9bf4f6f074afba",
+      "threadPersisted": true,
+      "created": "2026-12-20T02:32:01.141Z"
+    }
+  ],
+  "blueprint": {
+    "question": "在 AffineToy 数据集上，固定学习率为 0.5 时，将训练步数从 2 步增加至 4 步，测试集平均绝对误差（MAE）如何变化？",
+    "method": "采用确定性的一元仿射回归模型，将权重和偏置初始化为零，使用 5 个训练样本进行全批量梯度下降，在 2 个测试样本上计算 MAE。根据提供的实现、配置、执行日志和汇总记录交叉核对结果，单独标识无效参数导致的失败运行。未实际执行代码。",
+    "outline": [
+      "说明研究问题与数据划分",
+      "介绍模型实现与参数配置",
+      "比较两组成功运行的测试集 MAE",
+      "说明失败运行与结论的适用范围"
+    ],
+    "candidates": [
+      {
+        "fragmentId": "6e90929e1d76d722",
+        "explanation": "执行日志记录了无效学习率引发的类型错误，字符串与整数之间的除法操作导致运行中止。",
+        "claim": "该次运行失败，未产生有效评估结果，应排除在性能比较之外。"
+      },
+      {
+        "fragmentId": "914919e5aa1b12ae",
+        "explanation": "配置明确指定学习率为 0.5、训练步数为 4。结合执行日志可对应至 long 组。",
+        "claim": "long 组采用显式指定的 4 步训练配置，不能将其视为默认参数。"
+      },
+      {
+        "fragmentId": "4fe7eb422d645bce",
+        "explanation": "配置明确指定学习率为 0.5、训练步数为 2。结合执行日志可对应至 short 组。",
+        "claim": "short 组采用显式指定的 2 步训练配置，不能将其视为默认参数。"
+      },
+      {
+        "fragmentId": "3a9e0a2f09d34b30",
+        "explanation": "汇总记录显示，short 组在 AffineToy 测试集上的 MAE 为 0.25，聚合方式为均值，单位为 units。",
+        "claim": "在所提供的实验条件下，2 步训练对应的测试集 MAE 为 0.25 units。"
+      },
+      {
+        "fragmentId": "5c924d051cf326b9",
+        "explanation": "汇总记录显示，long 组在 AffineToy 测试集上的 MAE 为 0.0625，聚合方式为均值，单位为 units。",
+        "claim": "在所提供的实验条件下，4 步训练对应的测试集 MAE 为 0.0625 units，较 2 步训练降低 75%。"
+      },
+      {
+        "fragmentId": "70f6b7eb5437bf3f",
+        "explanation": "实现使用固定训练集和测试集，通过全批量梯度下降更新仿射模型的权重与偏置，并计算测试集 MAE。程序分别读取 short 和 long 的配置，保存汇总结果，随后单独测试无效学习率并捕获类型错误。fit 函数未设置参数默认值。",
+        "claim": "该实现支持在固定数据与零初始化条件下比较不同训练步数。无效参数测试与正常评估分开处理，现有实现不足以支持跨数据集的泛化结论。"
+      },
+      {
+        "fragmentId": "fabb229a6df751b0",
+        "explanation": "执行日志明确记录 short 和 long 两组均成功完成，学习率均为 0.5，训练步数分别为 2 和 4，输出误差分别为 0.25 和 0.0625，与汇总记录一致。",
+        "claim": "两组成功运行的记录表明，在本示例中增加训练步数伴随测试集 MAE 下降。现有证据不足以证明该趋势在其他配置或数据集上普遍成立。"
+      }
+    ]
+  },
+  "plans": [
+    {
+      "blocks": [
+        {
+          "kind": "section",
+          "en": "Method",
+          "zh": "方法",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": []
+        },
+        {
+          "kind": "paragraph",
+          "en": "The AffineToy experiment used a deterministic univariate affine regression model with the weight and bias initialized to zero. Full-batch gradient descent was applied to the training set at a fixed learning rate, with training durations explicitly set to two and four steps.",
+          "zh": "AffineToy 实验采用确定性的一元仿射回归模型，权重和偏置均初始化为零。在固定学习率下，使用训练集进行全批量梯度下降，训练步数分别显式设为两步和四步。",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": [
+            "70f6b7eb5437bf3f",
+            "4fe7eb422d645bce",
+            "914919e5aa1b12ae"
+          ]
+        },
+        {
+          "kind": "equation",
+          "en": "Affine regression model",
+          "zh": "仿射回归模型",
+          "shared": "y=w x+b",
+          "rows": [],
+          "evidenceIds": [
+            "70f6b7eb5437bf3f"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "en": "We compared test-set mean absolute error (MAE) across the successful runs by cross-checking the supplied implementation, configurations, execution logs, and aggregate records without rerunning the code. We excluded the run that failed because of invalid parameters.",
+          "zh": "我们在未重新执行代码的情况下，交叉核对所提供的实现、配置、执行日志和汇总记录，比较成功运行的测试集平均绝对误差（MAE）。因参数无效而失败的运行未纳入比较。",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": [
+            "70f6b7eb5437bf3f",
+            "4fe7eb422d645bce",
+            "914919e5aa1b12ae",
+            "3a9e0a2f09d34b30",
+            "5c924d051cf326b9",
+            "fabb229a6df751b0",
+            "6e90929e1d76d722"
+          ]
+        }
+      ],
+      "chapter": "Method"
+    },
+    {
+      "blocks": [
+        {
+          "kind": "section",
+          "en": "Experiments",
+          "zh": "实验",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": []
+        },
+        {
+          "kind": "paragraph",
+          "en": "We examined how training duration affected test mean absolute error (MAE) on AffineToy. The recorded experiments used affine regression with zero-initialized weights and bias, full-batch gradient descent, a fixed learning rate, and the same training and test sets. The training schedules were explicitly set to two and four steps.",
+          "zh": "我们考察了训练步数对 AffineToy 测试集平均绝对误差（MAE）的影响。实验记录显示，仿射回归模型的权重和偏置均采用零初始化，训练使用全批量梯度下降，学习率及训练集和测试集保持不变。训练步数分别显式设为两步和四步。",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": [
+            "70f6b7eb5437bf3f",
+            "4fe7eb422d645bce",
+            "914919e5aa1b12ae"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "en": "The successful runs showed lower test MAE after four training steps than after two. We excluded the run that failed because of an invalid parameter and produced no valid evaluation result. The observed decrease is specific to the tested configuration and does not establish a general trend across configurations or datasets.",
+          "zh": "成功运行的记录显示，训练四步后的测试集 MAE 低于训练两步后的结果。因参数无效而失败的运行未产生有效评估结果，故将其排除在比较之外。观察到的误差下降仅适用于本次实验条件，现有证据不足以证明这一趋势在其他配置或数据集上普遍成立。",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": [
+            "3a9e0a2f09d34b30",
+            "5c924d051cf326b9",
+            "6e90929e1d76d722",
+            "fabb229a6df751b0"
+          ]
+        }
+      ],
+      "chapter": "Experiments"
+    },
+    {
+      "blocks": [
+        {
+          "kind": "section",
+          "en": "Results",
+          "zh": "结果",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": []
+        },
+        {
+          "kind": "paragraph",
+          "en": "On AffineToy, increasing training from two to four steps at a fixed learning rate reduced the test mean absolute error (MAE).",
+          "zh": "在 AffineToy 数据集上，固定学习率时，将训练步数从两步增加至四步，测试集平均绝对误差（MAE）下降。",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": [
+            "3a9e0a2f09d34b30",
+            "5c924d051cf326b9",
+            "fabb229a6df751b0"
+          ]
+        },
+        {
+          "kind": "table",
+          "en": "Test MAE by training duration on AffineToy",
+          "zh": "AffineToy 数据集上不同训练步数对应的测试集 MAE",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": [
+            "3a9e0a2f09d34b30",
+            "5c924d051cf326b9"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "en": "The run with invalid parameters produced no valid evaluation result and was excluded from the comparison. The observed decrease in MAE is specific to the configurations evaluated on AffineToy.",
+          "zh": "无效参数导致的失败运行未产生有效评估结果，因此未纳入比较。观察到的 MAE 下降仅限于本次在 AffineToy 数据集上评估的配置。",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": [
+            "6e90929e1d76d722",
+            "70f6b7eb5437bf3f",
+            "fabb229a6df751b0"
+          ]
+        }
+      ],
+      "chapter": "Results"
+    },
+    {
+      "blocks": [
+        {
+          "kind": "section",
+          "en": "Related Work",
+          "zh": "相关工作",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": []
+        },
+        {
+          "kind": "paragraph",
+          "en": "The available evidence is limited to a controlled comparison on AffineToy. With the data, initialization, and learning rate held fixed, the experiment compares two and four steps of full-batch gradient descent for affine regression. Both training durations were explicitly specified.",
+          "zh": "现有证据仅涵盖 AffineToy 上的一项受控比较。实验固定数据、初始化方式和学习率，比较仿射回归模型采用全批量梯度下降训练两步和四步的表现。两组训练步数均由实验显式指定。",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": [
+            "70f6b7eb5437bf3f",
+            "4fe7eb422d645bce",
+            "914919e5aa1b12ae"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "en": "The longer run yielded a lower test mean absolute error. The available results do not establish whether this trend holds across other training configurations or datasets.",
+          "zh": "训练步数较多的运行取得了更低的测试集平均绝对误差。现有结果尚不足以确定这一趋势是否适用于其他训练配置或数据集。",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": [
+            "3a9e0a2f09d34b30",
+            "5c924d051cf326b9",
+            "fabb229a6df751b0"
+          ]
+        }
+      ],
+      "chapter": "Related Work"
+    },
+    {
+      "blocks": [
+        {
+          "kind": "section",
+          "en": "Introduction",
+          "zh": "引言",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": []
+        },
+        {
+          "kind": "paragraph",
+          "en": "This study examines how increasing training from two to four steps affects test mean absolute error (MAE) on AffineToy at a fixed learning rate. The comparison uses a deterministic affine regression model with a fixed training and test split and identical initialization across runs.",
+          "zh": "本研究考察在固定学习率下，将训练步数从两步增加至四步对 AffineToy 数据集测试集平均绝对误差（MAE）的影响。实验采用确定性仿射回归模型，各次运行使用相同的训练集与测试集划分和初始化方式。",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": [
+            "4fe7eb422d645bce",
+            "914919e5aa1b12ae",
+            "70f6b7eb5437bf3f"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "en": "The successful runs show that test MAE decreased as training increased from two to four steps. A failed run with invalid parameters was excluded from the comparison. The finding is limited to the reported experimental conditions.",
+          "zh": "成功运行的记录表明，训练步数从两步增加至四步时，测试集 MAE 下降。由无效参数导致的失败运行未纳入比较。该结论仅适用于所报告的实验条件。",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": [
+            "3a9e0a2f09d34b30",
+            "5c924d051cf326b9",
+            "6e90929e1d76d722",
+            "fabb229a6df751b0"
+          ]
+        }
+      ],
+      "chapter": "Introduction"
+    },
+    {
+      "blocks": [
+        {
+          "kind": "section",
+          "en": "Conclusion",
+          "zh": "结论",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": []
+        },
+        {
+          "kind": "paragraph",
+          "en": "On AffineToy, increasing training from two to four steps at a fixed learning rate reduced the mean absolute error on the test set.",
+          "zh": "在 AffineToy 数据集上，固定学习率时，将训练步数从两步增加至四步，测试集平均绝对误差随之下降。",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": [
+            "3a9e0a2f09d34b30",
+            "5c924d051cf326b9",
+            "fabb229a6df751b0"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "en": "The run with invalid parameters was excluded from the comparison because it yielded no valid evaluation results. The available evidence does not establish whether the observed trend holds under other configurations or on other datasets.",
+          "zh": "因参数无效而失败的运行未产生有效评估结果，故未纳入比较。现有证据尚不足以判断这一趋势是否适用于其他配置或数据集。",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": [
+            "6e90929e1d76d722",
+            "70f6b7eb5437bf3f",
+            "fabb229a6df751b0"
+          ]
+        }
+      ],
+      "chapter": "Conclusion"
+    },
+    {
+      "blocks": [
+        {
+          "kind": "section",
+          "en": "Abstract",
+          "zh": "摘要",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": []
+        },
+        {
+          "kind": "paragraph",
+          "en": "We examined how increasing training from two to four steps at a fixed learning rate affected test mean absolute error (MAE) on AffineToy. We cross-checked the supplied implementation, configurations, execution logs, and summary records for a deterministic univariate affine regression model trained by full-batch gradient descent.",
+          "zh": "本文研究在固定学习率下，将训练步数从两步增加至四步对 AffineToy 测试集平均绝对误差（MAE）的影响。研究对象为采用全批量梯度下降训练的确定性一元仿射回归模型。我们交叉核对了所提供的实现、配置、执行日志和汇总记录。",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": [
+            "70f6b7eb5437bf3f",
+            "4fe7eb422d645bce",
+            "914919e5aa1b12ae",
+            "fabb229a6df751b0"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "en": "The successful runs showed lower test MAE after four training steps than after two. We excluded a run that failed because of invalid parameters. The observed decrease is specific to the conditions examined and cannot be generalized to other configurations or datasets on the available evidence.",
+          "zh": "成功运行的记录显示，训练四步后的测试集 MAE 低于训练两步后的结果。因参数无效而失败的运行未纳入比较。该下降趋势仅见于所考察的实验条件，现有证据不足以将其推广至其他配置或数据集。",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": [
+            "3a9e0a2f09d34b30",
+            "5c924d051cf326b9",
+            "6e90929e1d76d722",
+            "fabb229a6df751b0"
+          ]
+        }
+      ],
+      "chapter": "Abstract"
+    },
+    {
+      "blocks": [
+        {
+          "kind": "section",
+          "en": "Title",
+          "zh": "标题",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": []
+        },
+        {
+          "kind": "paragraph",
+          "en": "Effect of Increasing Training Steps on Test MAE in AffineToy Regression",
+          "zh": "增加训练步数对 AffineToy 回归测试集平均绝对误差的影响",
+          "shared": "",
+          "rows": [],
+          "evidenceIds": [
+            "3a9e0a2f09d34b30",
+            "5c924d051cf326b9",
+            "fabb229a6df751b0"
+          ]
+        }
+      ],
+      "chapter": "Title"
+    }
+  ],
+  "rebuttal": {
+    "runs": [
+      {
+        "task": "decompose_reviews",
+        "model": "gpt-6.3-astra",
+        "destination": "OpenAI · 远程推理",
+        "role": "reviewer",
+        "contentHash": "654a3a75e759deb52821383689910f0ff0e728a5f6958d19137c59cbb14e4fb6",
+        "threadPersisted": true,
+        "created": "2026-12-20T02:31:59.338Z"
+      },
+      {
+        "task": "draft_response",
+        "model": "gpt-6.3-astra",
+        "destination": "OpenAI · 远程推理",
+        "role": "writer",
+        "contentHash": "10ee25a0e372ffa86d2f36949dff264a0c6a41562ccc6f576e980a1258399c7c",
+        "threadPersisted": true,
+        "created": "2026-12-20T02:32:06.889Z"
+      },
+      {
+        "task": "verify_response",
+        "model": "gpt-6.3-astra",
+        "destination": "OpenAI · 远程推理",
+        "role": "reviewer",
+        "contentHash": "151de4002dc506813c67a96fed7630f679e67346852d4b4246f99cc3dafb0496",
+        "threadPersisted": true,
+        "created": "2026-12-20T02:32:44.886Z"
+      }
+    ],
+    "issues": [
+      "请说明排除该次失败运行的原因。",
+      "该研究发现能否推广到其他数据集？"
+    ],
+    "answers": [
+      "We excluded the failed run because an invalid parameter prevented evaluation. Our finding is limited to this toy example, and its generalizability to other datasets remains unverified.",
+      "[]"
+    ]
+  }
+}
