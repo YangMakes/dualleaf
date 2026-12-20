@@ -16,7 +16,8 @@
     "verify:codex": "tsx tests/codex.ts",
     "verify:m5": "tsx tests/m5-live.ts",
     "bench": "tsx tests/bench.ts",
-    "build:mac": "pnpm build && node scripts/build-macos.mjs"
+    "build:mac": "pnpm build && node scripts/build-macos.mjs",
+    "build:win": "pnpm build && node scripts/build-windows.mjs"
   },
   "devDependencies": {
     "@paper/shared": "workspace:*",

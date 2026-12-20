@@ -179,6 +179,7 @@ export async function serve(
           ".woff2": "font/woff2",
           ".woff": "font/woff",
           ".ttf": "font/ttf",
+          ".svg": "image/svg+xml",
         };
         res.setHeader(
           "Content-Type",

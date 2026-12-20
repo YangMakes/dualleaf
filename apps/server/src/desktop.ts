@@ -37,7 +37,13 @@ export class Desktop {
     for (const dir of [data, cache]) {
       check(path.isAbsolute(dir) && !this.bundled(dir), "数据目录异常");
       fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-      check(fs.realpathSync.native(dir) === dir, "拒绝数据目录别名");
+      const real = fs.realpathSync.native(dir);
+      check(
+        process.platform === "win32"
+          ? real.toLowerCase() === path.resolve(dir).toLowerCase()
+          : real === dir,
+        "拒绝数据目录别名",
+      );
     }
     this.web = fs.realpathSync.native(
       process.env.PAPER_WEB_DIR ?? path.join(resources, "web"),
@@ -46,10 +52,17 @@ export class Desktop {
     fs.mkdirSync(this.examples, { recursive: true, mode: 0o700 });
   }
   bundled(dir: string) {
-    const bundle = path.resolve(this.resources, "../..");
+    const bundle =
+      process.platform === "darwin"
+        ? path.resolve(this.resources, "../..")
+        : path.resolve(this.resources, "..");
+    const norm = (p: string) =>
+      process.platform === "win32" ? p.toLowerCase() : p;
+    const d = norm(path.resolve(dir)),
+      b = norm(bundle);
     return (
-      dir === bundle ||
-      dir.startsWith(bundle + path.sep) ||
+      d === b ||
+      d.startsWith(b + path.sep) ||
       /\.app(?:\/|$)/i.test(dir)
     );
   }
